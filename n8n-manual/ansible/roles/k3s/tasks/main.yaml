@@ -1,0 +1,9 @@
+---
+
+# ensure kubectl can interact with the cluster
+
+- name: Verify Kubernetes cluster access
+  command: kubectl cluster-info
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+  changed_when: false

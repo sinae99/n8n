@@ -1,0 +1,120 @@
+---
+# n8n deployment role
+# Copies Kubernetes manifests to the server, applies them,
+# waits for readiness, and validates ingress structure.
+# No HTTP or DNS testing is performed here.
+
+###############################################################################
+# Prepare server-side files
+###############################################################################
+
+- name: Ensure base directory exists on server
+  file:
+    path: /opt/n8n
+    state: directory
+    mode: "0755"
+
+- name: Copy Kubernetes manifests to server
+  copy:
+    src: "{{ playbook_dir }}/../../k8s/"
+    dest: /opt/n8n/k8s/
+    mode: "0644"
+
+###############################################################################
+# Apply Kubernetes manifests
+###############################################################################
+
+- name: Apply namespace
+  command: kubectl apply -f /opt/n8n/k8s/namespace.yaml
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+- name: Apply PostgreSQL resources
+  command: kubectl apply -f /opt/n8n/k8s/postgres
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+- name: Apply Redis resources
+  command: kubectl apply -f /opt/n8n/k8s/redis
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+- name: Apply n8n main application
+  command: kubectl apply -f /opt/n8n/k8s/n8n-main
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+- name: Apply n8n worker application
+  command: kubectl apply -f /opt/n8n/k8s/n8n-worker
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+- name: Apply ingress resources
+  command: kubectl apply -f /opt/n8n/k8s/ingress
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+###############################################################################
+# Readiness checks
+###############################################################################
+
+- name: Wait for PostgreSQL StatefulSet
+  command: kubectl rollout status statefulset/postgres -n n8n --timeout=300s
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+- name: Wait for Redis StatefulSet
+  command: kubectl rollout status statefulset/redis -n n8n --timeout=300s
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+
+- name: Wait for n8n main deployment
+  command: kubectl rollout status deployment/n8n-main -n n8n --timeout=300s
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+- name: Wait for n8n worker deployment
+  command: kubectl rollout status deployment/n8n-worker -n n8n --timeout=300s
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+###############################################################################
+# Ingress validation
+###############################################################################
+
+- name: Ensure Ingress resource exists
+  command: kubectl get ingress -n n8n
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+  changed_when: false
+
+- name: Get ingress host
+  command: >
+    kubectl get ingress -n n8n
+    -o jsonpath='{.items[0].spec.rules[0].host}'
+  register: ingress_host
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+  changed_when: false
+
+- name: Fail if ingress host is missing
+  assert:
+    that:
+      - ingress_host.stdout != ""
+    fail_msg: "Ingress exists but no host is configured"
+
+- name: Get ingress address
+  command: >
+    kubectl get ingress -n n8n
+    -o jsonpath='{.items[0].status.loadBalancer.ingress[0].ip}'
+  register: ingress_ip
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+  changed_when: false
+
+- name: Fail if ingress address is missing
+  assert:
+    that:
+      - ingress_ip.stdout != ""
+    fail_msg: "Ingress exists but no external address is assigned"

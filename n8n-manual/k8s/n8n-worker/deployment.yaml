@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: n8n-worker
+  namespace: n8n
+spec:
+  replicas: 1   # scale this to add more workers
+  selector:
+    matchLabels:
+      app: n8n-worker
+  template:
+    metadata:
+      labels:
+        app: n8n-worker
+    spec:
+      containers:
+        - name: n8n-worker
+          image: n8nio/n8n:latest
+          imagePullPolicy: IfNotPresent
+
+          ###########################################################
+          # WORKER MODE
+          ###########################################################
+          # init def: run worker instead of main server
+          # who uses: n8n docker entrypoint
+          # for: executing jobs from Redis queue
+          args: ["worker"]
+
+          ###########################################################
+          # SECRET ENV VARIABLES
+          ###########################################################
+          # init def: load sensitive variables (DB, Redis, Key)
+          # who uses: worker process
+          # for: connecting to DB/Redis + decrypting credentials
+          envFrom:
+            - secretRef:
+                name: n8n-worker-secret

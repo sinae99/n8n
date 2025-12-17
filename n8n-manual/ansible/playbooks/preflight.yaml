@@ -1,0 +1,10 @@
+---
+
+# environment checks
+
+- name: Preflight checks
+  hosts: n8n
+  gather_facts: true
+
+  roles:
+    - preflight

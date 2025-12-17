@@ -1,0 +1,64 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n8n-main-config
+  namespace: n8n
+data:
+
+  ###############################################
+  # N8N BASIC APP CONFIG
+  ###############################################
+
+  # init def: The external URL where users access n8n
+  # who uses: n8n main
+  # for: generating webhook URLs, internal links
+  # NOTE: change this when ingress is set up
+  N8N_HOST: "n8n.local"
+
+  # init def: port n8n listens on inside the container
+  # who uses: n8n main
+  # for: internal service binding
+  N8N_PORT: "5678"
+
+  # init def: protocol for n8n to use (http or https)
+  # who uses: n8n main
+  # for: generating correct URL schemes
+  # NOTE: for testing, keep HTTP; switch to HTTPS after ingress TLS
+  N8N_PROTOCOL: "http"
+
+
+  ###############################################
+  # WEBHOOK + API BEHAVIOR
+  ###############################################
+
+  # init def: webhook base URL (optional)
+  # who uses: n8n main
+  # for: if N8N_HOST is not enough or using subpaths
+  # leave blank for now
+  WEBHOOK_URL: ""
+
+  # init def: maximum payload size for requests
+  # who uses: n8n main
+  # for: controlling large file uploads
+  N8N_PAYLOAD_SIZE_MAX: "31457280"
+
+
+
+  ###############################################
+  # TIMEZONE
+  ###############################################
+
+  # init def: timezone used by cron nodes and display
+  # who uses: n8n main + workers
+  # for: consistent execution scheduling
+  GENERIC_TIMEZONE: "UTC"
+
+
+  ###############################################
+  # FEATURE FLAGS (optional)
+  ###############################################
+
+  # init def: disable telemetry if needed
+  # who uses: n8n main
+  # for: GDPR / offline deployment
+  N8N_DISABLE_TELEMETRY: "true"

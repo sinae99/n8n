@@ -1,0 +1,19 @@
+---
+# ensure Kubernetes cluster is usable
+
+- name: Ensure kubeconfig exists
+  stat:
+    path: /etc/rancher/k3s/k3s.yaml
+  register: kubeconfig
+
+- name: Fail if kubeconfig is missing
+  assert:
+    that:
+      - kubeconfig.stat.exists
+    fail_msg: "Kubeconfig not found at /etc/rancher/k3s/k3s.yaml"
+
+- name: Verify Kubernetes API connectivity
+  command: kubectl get nodes
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+  changed_when: false

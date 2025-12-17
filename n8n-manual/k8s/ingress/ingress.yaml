@@ -1,0 +1,36 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: n8n-ingress
+  namespace: n8n
+  annotations:
+    kubernetes.io/ingress.class: "traefik"   # Traefik is default for K3s
+spec:
+  rules:
+    ##############################################################
+    # N8N MAIN (UI + API)
+    ##############################################################
+    - host: n8n-srv
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: n8n-main
+                port:
+                  number: 5678
+
+    ##############################################################
+    # MINIO CONSOLE (WEB UI on port 9001)
+    ##############################################################
+    - host: minio-srv
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: minio
+                port:
+                  number: 9001

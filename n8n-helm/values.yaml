@@ -1,0 +1,65 @@
+# --------------------
+# n8n core config
+# --------------------
+n8n:
+  encryption_key: "lanat_be_rozi_ke_ba_sabasystem_ashna_shodam"
+
+# --------------------
+# Additional ENV VARS (THIS IS THE FIX)
+# --------------------
+extraEnv:
+  N8N_HOST: n8n.arcaptcha.co
+  N8N_PROTOCOL: http
+  N8N_EDITOR_BASE_URL: http://n8n.arcaptcha.co
+  WEBHOOK_URL: http://n8n.arcaptcha.co
+  N8N_SECURE_COOKIE: "false"
+
+# --------------------
+# Image
+# --------------------
+image:
+  repository: n8nio/n8n
+  tag: "2.0.2"
+  pullPolicy: IfNotPresent
+
+# --------------------
+# Service
+# --------------------
+service:
+  type: ClusterIP
+  port: 80
+
+# --------------------
+# Ingress (Traefik)
+# --------------------
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+  hosts:
+    - host: n8n.arcaptcha.co
+      paths:
+        - /
+  tls: []
+
+# --------------------
+# Persistence (SQLite)
+# --------------------
+persistence:
+  enabled: true
+  type: dynamic
+  storageClass: local-path
+  accessModes:
+    - ReadWriteOnce
+  size: 1Gi
+
+# --------------------
+# Scaling / workers
+# --------------------
+scaling:
+  enabled: false
+
+redis:
+  enabled: false
+

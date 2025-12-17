@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: n8n-main
+  namespace: n8n
+spec:
+  replicas: 1  # n8n main has only 1 replica; scaling happens via workers
+  selector:
+    matchLabels:
+      app: n8n-main
+  template:
+    metadata:
+      labels:
+        app: n8n-main
+    spec:
+      containers:
+        - name: n8n-main
+          image: n8nio/n8n:latest
+          imagePullPolicy: IfNotPresent
+
+          #############################################################
+          # APP PORT
+          #############################################################
+          # init def: exposes internal HTTP port for n8n UI/API
+          # who uses: Kubernetes service + ingress
+          # for: routing traffic to the application
+          ports:
+            - containerPort: 5678
+
+          #############################################################
+          # ENV: SECRETS (SENSITIVE)
+          #############################################################
+          # init def: load all sensitive values from n8n-main-secret
+          # who uses: n8n main server
+          # for: DB connection, Redis auth, encryption key, etc.
+          envFrom:
+            - secretRef:
+                name: n8n-main-secret
+
+          #############################################################
+          # ENV: CONFIG (NON-SENSITIVE)
+          #############################################################
+          # init def: loads host, protocol, timezone, etc.
+          # who uses: n8n main server
+          # for: app configuration & runtime behavior
+          env:
+            - name: N8N_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: n8n-main-config
+                  key: N8N_HOST
+
+            - name: N8N_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: n8n-main-config
+                  key: N8N_PORT
+
+            - name: N8N_PROTOCOL
+              valueFrom:
+                configMapKeyRef:
+                  name: n8n-main-config
+                  key: N8N_PROTOCOL
+
+            - name: GENERIC_TIMEZONE
+              valueFrom:
+                configMapKeyRef:
+                  name: n8n-main-config
+                  key: GENERIC_TIMEZONE
+
+            - name: N8N_PAYLOAD_SIZE_MAX
+              valueFrom:
+                configMapKeyRef:
+                  name: n8n-main-config
+                  key: N8N_PAYLOAD_SIZE_MAX
+
+            - name: N8N_DISABLE_TELEMETRY
+              valueFrom:
+                configMapKeyRef:
+                  name: n8n-main-config
+                  key: N8N_DISABLE_TELEMETRY
+
+          #############################################################
+          # HEALTH CHECKS
+          #############################################################
+          # init def: ensures pod is alive & ready before traffic
+          # who uses: Kubernetes
+          # for: auto-restarts, load balancing, reliability
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 5678
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            failureThreshold: 6
+
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 5678
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 6

@@ -1,0 +1,7 @@
+---
+
+# file defines execution order :
+
+- import_playbook: preflight.yaml
+- import_playbook: k3s.yaml
+- import_playbook: deploy.yaml

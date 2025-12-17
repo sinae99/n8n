@@ -1,0 +1,9 @@
+---
+# Deploy n8n Kubernetes resources
+
+- name: Deploy n8n stack
+  hosts: n8n
+  gather_facts: false
+
+  roles:
+    - n8n
