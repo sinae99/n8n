@@ -2,7 +2,7 @@
 # n8n core config
 # --------------------
 n8n:
-  encryption_key: "lanat_be_rozi_ke_ba_sabasystem_ashna_shodam"
+  encryption_key: "sina"
 
 # --------------------
 # Additional ENV VARS (THIS IS THE FIX)
@@ -10,8 +10,8 @@ n8n:
 extraEnv:
   N8N_HOST: n8n.arcaptcha.co
   N8N_PROTOCOL: http
-  N8N_EDITOR_BASE_URL: http://n8n.arcaptcha.co
-  WEBHOOK_URL: http://n8n.arcaptcha.co
+  N8N_EDITOR_BASE_URL: http://n8n.sina.co
+  WEBHOOK_URL: http://n8n.sina.co
   N8N_SECURE_COOKIE: "false"
 
 # --------------------
@@ -38,7 +38,7 @@ ingress:
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web
   hosts:
-    - host: n8n.arcaptcha.co
+    - host: n8n.sina.co
       paths:
         - /
   tls: []
